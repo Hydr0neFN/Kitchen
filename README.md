@@ -1,4 +1,6 @@
 # Kitchen HomeKit Devices
+<img width="1024" height="768" alt="IMG_3577" src="removed-image" />
+<img width="1024" height="768" alt="IMG_3576" src="removed-image" />
 
 Two ESP8266 firmwares for an Apple-HomeKit kitchen setup:
 
