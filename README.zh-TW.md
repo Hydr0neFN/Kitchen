@@ -32,16 +32,16 @@
                  Apple Home  ──automation──►  light_relay (ESP-01S) → relay → light
 ```
 
-- **`radar_kitchen/`**：D1 Mini 上接 **LD2410B 毫米波（mmWave）人體存在雷達**，對 HomeKit 公開一個 **OccupancySensor**，同時當 CO2 檯燈監測器的 **ESP-NOW 集線器（hub）**。
+- **`radar_kitchen/`**：D1 Mini 上接 **LD2410B 毫米波（mmWave）人體存在雷達**，在 HomeKit 裡顯示成一個 **OccupancySensor**，同時當 CO2 檯燈監測器的 **ESP-NOW 集線器（hub）**。
 - 這台 hub 把檯燈的溫度/濕度/CO2 轉進 HomeKit，也把 HomeKit 的燈光開/關命令轉回檯燈。
 - 跟 `radar_kitchen` 用 ESP-NOW 配對的**二氧化碳檯燈監測器**放在另一個 repo（ESP32 專案）。`radar_kitchen` 就是它的 HomeKit 橋接器：檯燈本身沒有 Wi-Fi/HomeKit。
-- **`light_relay/`**：ESP-01S **繼電器**，對 HomeKit 公開一個 **Switch** 來控燈。同一份程式碼編出兩種版本：`kitchen` 和 `workdesk`。
+- **`light_relay/`**：ESP-01S **繼電器**，在 HomeKit 裡顯示成一個 **Switch**，用來控燈。同一份程式碼編出兩種版本：`kitchen` 和 `workdesk`。
 - `light_relay` 是**獨立**的，跟雷達之間沒有 ESP-NOW 也沒有 MQTT 連線。
 - 人在就開燈這件事交給 **HomeKit 自動化**（Apple Home）處理，裝置之間不直接互相控制：雷達回報人體存在，繼電器提供開關，Home 把兩者串起來。
 
 ## 建置 / 執行
 
-WiFi 認證不進 git。兩套韌體都讀 `src/secrets.h`（已列在 gitignore）。建置前先把各自的範本複製一份：
+WiFi 憑證不進 git。兩套韌體都讀 `src/secrets.h`（已列在 gitignore）。建置前先把各自的範本複製一份：
 
 ```bash
 cp radar_kitchen/src/secrets.example.h radar_kitchen/src/secrets.h
