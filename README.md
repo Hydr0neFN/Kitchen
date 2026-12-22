@@ -1,104 +1,74 @@
 **English** · [繁體中文](README.zh-TW.md)
 
 # Kitchen HomeKit Devices
-<img width="1024" height="768" alt="IMG_3577" src="removed-image" />
-<img width="1024" height="768" alt="IMG_3576" src="removed-image" />
 
-Two ESP8266 firmwares that bring an LD2410B presence radar and a relay-driven
-lamp into Apple HomeKit for a home kitchen setup.
+Two ESP8266 boards that put my kitchen into Apple Home. One has an LD2410B mmWave radar and knows whether somebody is standing there. The other switches the light with a relay. They never talk to each other: an automation in Apple Home connects them.
 
-## At a glance
+<p>
+<img src="docs/img/radar.jpg" width="400" alt="The LD2410B radar board on a thin white stalk on top of a kitchen cabinet, below the ceiling">
+<img src="docs/img/light-driver.jpg" width="400" alt="A 36 W, 24 V LED driver on a tiled wall under a cabinet, with the small switching boards stuck to its side and LED strips above">
+</p>
 
-| | |
+*Left: the radar, on a stalk above the cabinets. Right: the light, with the boards that switch it stuck to the side of the LED driver.*
+
+## Who talks to whom
+
+```mermaid
+flowchart TD
+    Radar["LD2410B"] -->|UART| Hub["radar_kitchen<br>D1 Mini"]
+    Lamp["CO2 desk lamp"] <-->|"ESP-NOW ch 6"| Hub
+    Hub -->|HomeKit| Home["Apple Home"]
+    Home -->|"automation"| Relay["light_relay<br>ESP-01S"]
+    Relay --> Light["Kitchen light"]
+```
+
+The radar board has a second job. The [CO2 desk lamp](https://github.com/Hydr0neFN/CO2) has no HomeKit of its own, so it sends its readings here over ESP-NOW, and gets the time and on/off commands back.
+
+| In Apple Home | From |
 |---|---|
-| Problem | A presence radar, a relay light and a CO2 desk lamp need to work in Apple HomeKit. The lamp has no Wi-Fi/HomeKit of its own. |
-| What I built | `radar_kitchen` publishes occupancy and bridges the CO2 lamp over ESP-NOW. `light_relay` is a HomeKit relay switch. |
-| Result | Both firmwares are working. Presence-driven lighting runs through Apple Home automations. |
-| Stack | ESP8266 (D1 Mini, ESP-01S) · PlatformIO · [Arduino-HomeKit-ESP8266](https://github.com/Mixiaoxiao/Arduino-HomeKit-ESP8266) · ESP-NOW |
-| Status | Archived (finished, personal reference project) |
+| Occupancy sensor "Kitchen Presence" | the radar |
+| Temperature, humidity, air quality with CO2 level | the lamp |
+| Switch "CO2 Light" | the lamp; also follows its physical button |
+| Switch "Kitchen Light" or "Workdesk Light" | a relay board, one build for each |
 
-## How it works
+## What kept crashing the radar board
 
-```
-          ┌──────────────────────────┐         ESP-NOW (ch 6)
-          │  radar_kitchen (D1 Mini) │◄───────────────────────────┐
-          │  LD2410B mmWave radar    │                            │
-          │  HomeKit OccupancySensor │      ┌─────────────────────┴─────────┐
-          │  + ESP-NOW hub           │      │  CO2 desk lamp (ESP32)         │
-          │   • relays CO2 sensors   │      │  SCD41 + BME280 + NeoPixel     │
-          │   • forwards light cmds  │─────►│  (separate repo: CO2)          │
-          └────────────┬─────────────┘      └────────────────────────────────┘
-                       │ HomeKit (Wi-Fi / mDNS)
-                       ▼
-                 Apple Home  ──automation──►  light_relay (ESP-01S) → relay → light
-```
+The fixes are still visible in the code:
 
-- **`radar_kitchen/`**: an **LD2410B mmWave presence radar** on a D1 Mini. It
-  exposes a HomeKit **OccupancySensor** and acts as the **ESP-NOW hub** for the
-  CO2 desk-lamp monitor.
-- The hub relays the lamp's temp/humidity/CO2 into HomeKit. It forwards HomeKit
-  light on/off commands back to the lamp.
-- The **CO2 desk-lamp monitor** that pairs with `radar_kitchen` over ESP-NOW
-  lives in its own repository (it's an ESP32 project). `radar_kitchen` is the
-  HomeKit bridge for it: the lamp has no Wi-Fi/HomeKit of its own.
-- **`light_relay/`**: an **ESP-01S relay** that exposes a HomeKit **Switch** to
-  drive a light. One codebase, two build variants: `kitchen` and `workdesk`.
-- `light_relay` is **independent**: it has no ESP-NOW or MQTT link to the radar.
-- Presence-driven lighting is done with **HomeKit automations** (Apple Home),
-  not direct device-to-device control. The radar publishes occupancy, the relay
-  exposes a switch, and Home ties them together.
+- **Talking inside the ESP-NOW callback.** Sending or notifying HomeKit from the receive callback crashes an ESP8266. The callback now copies the packet, sets flags and returns; `loop()` does the work.
+- **Too many notifications.** Four sensor values every 3 s overloaded the HomeKit TLS sessions and ended in watchdog resets. Sensor values now go out at most every 30 s.
+- **Starting HomeKit twice.** Calling the setup again after a Wi-Fi drop leaks heap and crashes. The board now reboots when Wi-Fi comes back.
 
-## Build / run
+Presence has its own filter: a target must be there for 700 ms before the sensor says occupied, and it clears as soon as the radar sees nothing.
 
-WiFi credentials are kept out of git. Each firmware reads `src/secrets.h`
-(gitignored). Before building, copy the template in each subfolder:
+## Build and flash
+
+Each firmware reads its Wi-Fi name and password from `src/secrets.h`, which is not committed:
 
 ```bash
 cp radar_kitchen/src/secrets.example.h radar_kitchen/src/secrets.h
 cp light_relay/src/secrets.example.h  light_relay/src/secrets.h
 ```
 
-Radar (D1 Mini), over USB or OTA:
-
 ```bash
 cd radar_kitchen
 pio run -e d1_mini -t upload          # USB
-pio run -e d1_mini_ota -t upload      # OTA → upload_port in platformio.ini
-```
+pio run -e d1_mini_ota -t upload      # over the air; set upload_port in platformio.ini first
 
-Relay (ESP-01S), one variant per light:
-
-```bash
-cd light_relay
-pio run -e kitchen  -t upload
+cd ../light_relay
+pio run -e kitchen  -t upload         # one build for each light
 pio run -e workdesk -t upload
 ```
 
-HomeKit setup codes are left in `my_accessory.c` (they require local-network
-access and an unpaired device to be useful). Change them for your own units.
-Pairing codes are listed in [docs/radar_kitchen.md](docs/radar_kitchen.md) and
-[docs/light_relay.md](docs/light_relay.md).
+The HomeKit setup codes are in each `my_accessory.c` and in the docs below. Pick your own before you pair your units.
 
-## Repo layout
+- [radar_kitchen](docs/radar_kitchen.md): pins, HomeKit services, ESP-NOW packets
+- [light_relay](docs/light_relay.md): pins, the two builds, relay polarity
 
-```
-README.md / README.zh-TW.md   This file and the Chinese version
-docs/                         Per-firmware details (EN + zh-TW)
-radar_kitchen/                Presence radar + ESP-NOW hub (D1 Mini)
-light_relay/                  HomeKit relay switch (ESP-01S)
-```
+## Loose ends
 
-## Limits and open items
+- Both relay builds are active-high in `main.cpp`. The comment in `platformio.ini` that calls the workdesk one active-low is out of date.
+- The relay firmware still calls the HomeKit setup again after a Wi-Fi reconnect, the thing the radar board reboots to avoid.
+- ESP-NOW is fixed to channel 6, so the router has to be on channel 6.
 
-- **Relay polarity:** both variants are currently defined active-HIGH in
-  `main.cpp` (`RELAY_ON = HIGH`). The `platformio.ini` comment calling workdesk
-  "active-LOW" is stale. Flip `RELAY_ON`/`RELAY_OFF` for that variant if your
-  relay module is active-LOW.
-- The CO2 desk lamp firmware is not in this repository.
-- Details on each firmware (pins, services, timing, build flags) are in
-  [docs/radar_kitchen.md](docs/radar_kitchen.md) and
-  [docs/light_relay.md](docs/light_relay.md).
-
-## License
-
-No license specified — personal/reference projects.
+The repo is archived. MIT License, see [LICENSE](LICENSE).

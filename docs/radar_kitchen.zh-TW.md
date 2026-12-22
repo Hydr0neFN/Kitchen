@@ -8,10 +8,10 @@
 
 | Signal | GPIO | D-pin |
 |--------|------|-------|
-| LD2410B RX (SoftwareSerial) | 4 | D2 |
-| LD2410B TX (SoftwareSerial) | 5 | D1 |
+| ESP 接收，接雷達的 TX (SoftwareSerial) | 4 | D2 |
+| ESP 傳送，接雷達的 RX (SoftwareSerial) | 5 | D1 |
 
-LD2410B 跑在 115200 baud。開機時會先送雷達的設定指令，強制把速率切回來：先以 256000 送一次，再以 115200 送一次。
+韌體用 115200 baud 和 LD2410B 溝通。開機時會先對雷達送「改成 115200」的指令，以 256000 和 115200 各送一次。
 
 ## HomeKit 配件（感測器類別）
 
@@ -32,8 +32,8 @@ LD2410B 跑在 115200 baud。開機時會先送雷達的設定指令，強制把
 ## 幾個要注意的邏輯
 
 - 雷達訊號有 700 ms 的人體存在防彈跳（debounce）。
-- HomeKit 推送有節流：人體存在狀態每 3 秒或狀態一變就推；感測器數據最多每 30 秒推一次（本來每 3 秒推 4 次通知，把 HomeKit 的 TLS session 操到過載）。
-- ESP-NOW 接收 callback 只做 memcpy 和設旗標；所有 WiFi/ESP-NOW/HomeKit 呼叫都延後到 `loop()` 執行（在 ISR 情境裡呼叫會讓 ESP8266 當掉）。
+- HomeKit 推送有節流：人體存在狀態每 3 秒或狀態一變就推；感測器數據最多每 30 秒推一次（本來每 3 秒推 4 次通知，把 HomeKit 的 TLS session 操到撐不住）。
+- ESP-NOW 接收 callback 只做 memcpy 和設旗標；所有 WiFi/ESP-NOW/HomeKit 呼叫都延後到 `loop()` 執行（在 ISR context 裡呼叫會讓 ESP8266 當掉）。
 - WiFi 重連時裝置會**重開機**，因為 `arduino_homekit_setup()` 呼叫兩次會漏 heap 然後 crash。
 - NTP 時區寫死成 `CET-1CEST`（這個時間會再轉給 CO2 檯燈）。
 

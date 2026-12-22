@@ -9,11 +9,11 @@
 
 | Signal | GPIO | D-pin |
 |--------|------|-------|
-| LD2410B RX (SoftwareSerial) | 4 | D2 |
-| LD2410B TX (SoftwareSerial) | 5 | D1 |
+| ESP receives, from the radar's TX (SoftwareSerial) | 4 | D2 |
+| ESP sends, to the radar's RX (SoftwareSerial) | 5 | D1 |
 
-LD2410B runs at 115200 baud (firmware force-switches it on boot via the radar's
-config command, sent at 256000 then 115200).
+The firmware talks to the LD2410B at 115200 baud. At boot it first sends the
+radar a "set 115200" command, once at 256000 baud and once at 115200.
 
 ## HomeKit accessory (sensor category)
 

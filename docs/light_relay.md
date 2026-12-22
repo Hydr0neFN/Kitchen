@@ -5,8 +5,7 @@
 **Board:** ESP-01S (ESP8266, 1 MB) · **Lib:**
 [Arduino-HomeKit-ESP8266](https://github.com/Mixiaoxiao/Arduino-HomeKit-ESP8266)
 
-A minimal HomeKit Switch: the `ON` characteristic drives a relay on **GPIO0
-(D3)**. Includes a 5 s WiFi watchdog that reconnects and re-advertises HomeKit
+A minimal HomeKit Switch: the `ON` characteristic drives a relay on **GPIO0**. Includes a 5 s WiFi watchdog that reconnects and re-advertises HomeKit
 after a dropout.
 
 ## Two build variants

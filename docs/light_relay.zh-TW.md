@@ -4,7 +4,7 @@
 
 **開發板：** ESP-01S (ESP8266, 1 MB) · **函式庫：** [Arduino-HomeKit-ESP8266](https://github.com/Mixiaoxiao/Arduino-HomeKit-ESP8266)
 
-一支最小的 HomeKit Switch：`ON` 特性驅動 **GPIO0 (D3)** 上的繼電器。內建 5 秒一次的 WiFi watchdog，斷線後會重連並重新廣播 HomeKit。
+一支最精簡的 HomeKit Switch 韌體：`ON` 特性驅動 **GPIO0** 上的繼電器。內建 5 秒一次的 WiFi watchdog，斷線後會重連並重新廣播 HomeKit。
 
 ## 兩種建置版本
 
