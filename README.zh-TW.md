@@ -2,7 +2,7 @@
 
 # Kitchen HomeKit Devices
 
-兩片 ESP8266，把我家廚房接進 Apple Home。一片接 LD2410B 毫米波雷達，知道廚房裡有沒有人；另一片用繼電器開燈。兩片之間不直接溝通，靠 Apple Home 的自動化串起來。
+我家廚房的兩片 ESP8266：一片接 LD2410B 雷達，另一片用繼電器開燈。這個 repo 放的是它們以前的 HomeKit 韌體。現在兩片都改跑 ESPHome，用 Home Assistant 的自動化串起來。
 
 <p>
 <img src="docs/img/radar.jpg" width="400" alt="廚房櫥櫃頂端用白色細支架撐起的 LD2410B 雷達板，上方是天花板">
@@ -11,7 +11,7 @@
 
 *左：架在櫥櫃上方的雷達。右：廚房燈，控制開關的小板子就黏在 LED 電源側面。*
 
-## 誰跟誰講話
+## 當時的通訊架構
 
 ```mermaid
 flowchart TD
@@ -22,7 +22,7 @@ flowchart TD
     Relay --> Light["廚房燈"]
 ```
 
-雷達板還兼一份差事：[CO2 桌燈](https://github.com/Hydr0neFN/CO2)本身不支援 HomeKit，所以它用 ESP-NOW 把讀值送過來，雷達板再回傳時間和開關燈指令。
+跑這套韌體的時候，雷達板還兼一份差事：[CO2 桌燈](https://github.com/Hydr0neFN/CO2)本身不支援 HomeKit，所以它用 ESP-NOW 把讀值送過來，雷達板再回傳時間和開關燈指令。
 
 | Apple Home 裡看到的 | 資料來源 |
 |---|---|
