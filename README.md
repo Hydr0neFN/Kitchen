@@ -2,7 +2,7 @@
 
 # Kitchen HomeKit Devices
 
-Two ESP8266 boards for my kitchen: an LD2410B radar and a relay for the light. This repo is their old HomeKit firmware. Both boards now run ESPHome, and a Home Assistant automation connects them.
+Two ESP8266 boards for my kitchen: one reads an LD2410B radar, the other switches the light with a relay. This repo is their old HomeKit firmware. Both boards now run ESPHome, and a Home Assistant automation connects them.
 
 <p>
 <img src="docs/img/radar.jpg" width="400" alt="The LD2410B radar board on a thin white stalk on top of a kitchen cabinet, below the ceiling">
