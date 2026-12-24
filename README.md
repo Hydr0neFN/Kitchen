@@ -2,7 +2,7 @@
 
 # Kitchen HomeKit Devices
 
-Two ESP8266 boards that put my kitchen into Apple Home. One has an LD2410B mmWave radar and knows whether somebody is standing there. The other switches the light with a relay. They never talk to each other: an automation in Apple Home connects them.
+Two ESP8266 boards for my kitchen: an LD2410B radar and a relay for the light. This repo is their old HomeKit firmware. Both boards now run ESPHome, and a Home Assistant automation connects them.
 
 <p>
 <img src="docs/img/radar.jpg" width="400" alt="The LD2410B radar board on a thin white stalk on top of a kitchen cabinet, below the ceiling">
@@ -11,7 +11,7 @@ Two ESP8266 boards that put my kitchen into Apple Home. One has an LD2410B mmWav
 
 *Left: the radar, on a stalk above the cabinets. Right: the light, with the boards that switch it stuck to the side of the LED driver.*
 
-## Who talks to whom
+## Who talked to whom
 
 ```mermaid
 flowchart TD
@@ -22,7 +22,7 @@ flowchart TD
     Relay --> Light["Kitchen light"]
 ```
 
-The radar board has a second job. The [CO2 desk lamp](https://github.com/Hydr0neFN/CO2) has no HomeKit of its own, so it sends its readings here over ESP-NOW, and gets the time and on/off commands back.
+With this firmware the radar board had a second job. The [CO2 desk lamp](https://github.com/Hydr0neFN/CO2) has no HomeKit of its own, so it sent its readings here over ESP-NOW, and got the time and on/off commands back.
 
 | In Apple Home | From |
 |---|---|
